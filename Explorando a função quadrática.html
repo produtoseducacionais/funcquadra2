@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explorando a função quadrática</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm school notebook, friendly and precise, for high-school students.
+IDEA: a sheet of graph paper on which the student draws with a red pen.
+PICTURE: the live parabola on a squared grid, with vertex, roots and target points marked.
+COLOUR and TYPE: paper white with blue grid, navy ink, red-pen curve; Atkinson Hyperlegible throughout. Night: slate board.
+LAYOUT: graph large with the controls beside it, readings row below, then the challenges; stacks below 760px.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbf6,#0f1724);--panel:light-dark(#ffffff,#162133);--ink:light-dark(#14213d,#e8eef7);
+  --muted:light-dark(#46536b,#a9b6ca);--line:light-dark(#c9d4e3,#2c3b55);
+  --grid:light-dark(#dbe7f4,#1d2a40);--grid2:light-dark(#b7cbe3,#2a3b58);--axis:light-dark(#14213d,#c9d6ea);
+  --curve:light-dark(#c1121f,#ff6b6b);--vert:light-dark(#1d4ed8,#7fb2ff);--root:light-dark(#0b6e63,#4fd1c5);
+  --target:light-dark(#8a4b00,#ffc15e);--accent:light-dark(#1d4ed8,#7fb2ff);
+  --ok:light-dark(#0b5d3b,#6ee7a8);--okbg:light-dark(#e3f4ea,#12301f);--focus:light-dark(#1d4ed8,#9cc3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px}
+h3{font-size:20px;margin:0 0 8px}
+.lead{margin:0 0 18px;color:var(--muted);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:440px;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.formula{position:absolute;left:12px;top:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 12px;font-size:20px;font-weight:700;color:var(--curve);white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.ctl{margin-bottom:14px}
+.ctl .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ctl label{font-weight:700;font-size:18px}
+.ctl small{display:block;color:var(--muted);font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--curve);cursor:pointer;margin:0}
+input[type=number]{width:5.2em;font:inherit;font-size:17px;padding:6px 8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);text-align:right}
+.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:light-dark(#fff,#0f1724);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.explore{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.explore output{font-weight:700;color:var(--target);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card dt{color:var(--muted);font-size:15px}
+.card dd{margin:2px 0 0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.card dd small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.chal{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px}
+@media(max-width:760px){.chal{grid-template-columns:minmax(0,1fr)}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+@media(max-width:760px){.steps{flex-direction:row;flex-wrap:wrap}}
+.steps button{width:100%;text-align:left;font:inherit;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.steps button[aria-current=step]{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent);font-weight:700}
+.steps .done{color:var(--ok);font-weight:700}
+.progress{font-weight:700;margin:0 0 12px}
+.conds{list-style:none;padding:0;margin:10px 0 14px}
+.conds li{padding:6px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px}
+.conds .ic{flex:none;width:1.6em;font-weight:700}
+.conds li.yes .ic{color:var(--ok)}
+.hint{background:light-dark(#fff6dc,#2b2410);border-left:5px solid var(--target);padding:10px 14px;border-radius:8px;margin-top:12px}
+.win{background:var(--okbg);color:var(--ok);border-left:5px solid var(--ok);padding:10px 14px;border-radius:8px;margin-top:12px}
+.win p,.hint p{margin:4px 0}
+.note{color:var(--muted);font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.grid line{stroke:var(--grid);stroke-width:1}.grid line.m{stroke:var(--grid2)}
+.ax{stroke:var(--axis);stroke-width:2}
+.tick{fill:var(--muted);font-size:13px;font-family:inherit}
+.curve{fill:none;stroke:var(--curve);stroke-width:3.5;stroke-linejoin:round}
+.sym{stroke:var(--vert);stroke-width:1.5;stroke-dasharray:6 6}
+.lbl{font-size:14px;font-weight:700;font-family:inherit;paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>Explorando a função quadrática</h1>
+  <p class="lead">Mexa nos coeficientes de f(x) = ax² + bx + c e veja a parábola mudar na hora: vértice, raízes e concavidade são recalculados a cada ajuste.</p>
+
+  <div class="top">
+    <div class="fig" id="fig">
+      <svg id="svg" role="img" aria-labelledby="gdesc"><desc id="gdesc"></desc></svg>
+      <div class="formula" id="formula" aria-hidden="true"></div>
+    </div>
+
+    <div class="panel" role="group" aria-labelledby="ctlTitle">
+      <h2 id="ctlTitle">Coeficientes</h2>
+      <div id="ctls"></div>
+      <div class="btns" style="margin-bottom:14px">
+        <button type="button" class="btn ghost" id="reset">Voltar para f(x) = x²</button>
+      </div>
+      <div class="explore">
+        <div class="ctl" style="margin:0">
+          <div class="row"><label for="xe">Calcular um ponto</label><output id="xeOut" for="xe"></output></div>
+          <input type="range" id="xe" min="-6" max="6" step="0.5" value="2">
+          <small>Mova x para ver o valor de f(x). O ponto aparece em laranja no gráfico.</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dl class="cards" id="cards"></dl>
+  <p class="note">O gráfico mostra x de −6 a 6 e y de −8 a 8. Pontos fora dessa área aparecem nas medidas, mas não no desenho.</p>
+</div>
+
+<div class="band">
+  <h2 id="desafios">Desafios</h2>
+  <p class="progress" id="progress"></p>
+  <div class="chal">
+    <nav aria-label="Escolher desafio"><ol class="steps" id="steps"></ol></nav>
+    <section class="panel" aria-labelledby="cTitle">
+      <h3 id="cTitle" tabindex="-1"></h3>
+      <p id="cText" style="margin:0"></p>
+      <ul class="conds" id="conds" aria-label="Condições do desafio"></ul>
+      <div class="btns">
+        <button type="button" class="btn ghost" id="hintBtn" aria-expanded="false" aria-controls="hint">Mostrar dica</button>
+        <button type="button" class="btn ghost" id="nextBtn">Próximo desafio</button>
+      </div>
+      <div class="hint" id="hint" hidden></div>
+      <div id="win"></div>
+    </section>
+  </div>
+  <p class="sr" id="announce" aria-live="polite"></p>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = { a:1, b:0, c:0, xe:2 };
+const XMIN=-6, XMAX=6, YMIN=-8, YMAX=8;
+const f = x => S.a*x*x + S.b*x + S.c;
+const near = (u,v) => Math.abs(u-v) < 1e-6;
+const num = x => { if (Math.abs(x) < 1e-9) x = 0; return x.toLocaleString("pt-BR",{maximumFractionDigits:2}).replace("-","−"); };
+const approx = x => (Math.abs(x*100 - Math.round(x*100)) > 1e-6 ? "≈ " : "") + num(x);
+const pt = (x,y) => `(${num(x)}; ${num(y)})`;
+
+/* ---------- controles ---------- */
+const COEF = [
+  {k:"a", min:-3, max:3, help:"Abre ou fecha a parábola e decide a concavidade."},
+  {k:"b", min:-6, max:6, help:"Desloca o vértice para os lados (junto com a)."},
+  {k:"c", min:-6, max:6, help:"É onde a parábola corta o eixo y: f(0) = c."}
+];
+$("ctls").innerHTML = COEF.map(o => `
+  <div class="ctl">
+    <div class="row"><label for="r${o.k}">${o.k}</label>
+      <input type="number" id="n${o.k}" min="${o.min}" max="${o.max}" step="any" aria-label="Valor de ${o.k} (digitar)"></div>
+    <input type="range" id="r${o.k}" min="${o.min}" max="${o.max}" step="0.5" aria-describedby="h${o.k}">
+    <small id="h${o.k}">${o.help}</small>
+  </div>`).join("");
+
+function sync(){
+  COEF.forEach(o => {
+    $("r"+o.k).value = S[o.k];
+    $("r"+o.k).setAttribute("aria-valuetext", num(S[o.k]));
+    if (document.activeElement !== $("n"+o.k)) $("n"+o.k).value = S[o.k];
+  });
+}
+COEF.forEach(o => {
+  $("r"+o.k).addEventListener("input", e => { S[o.k] = parseFloat(e.target.value); $("n"+o.k).value = S[o.k]; update(); });
+  $("n"+o.k).addEventListener("input", e => {
+    const v = parseFloat(String(e.target.value).replace(",", "."));
+    if (!isNaN(v)) { S[o.k] = Math.max(o.min, Math.min(o.max, v)); update(); }
+  });
+  $("n"+o.k).addEventListener("change", () => sync());
+});
+$("xe").addEventListener("input", e => { S.xe = parseFloat(e.target.value); update(); });
+$("reset").addEventListener("click", () => { S.a=1; S.b=0; S.c=0; update(); });
+
+/* ---------- análise ---------- */
+function analyse(){
+  const {a,b,c} = S, r = {};
+  r.D = b*b - 4*a*c;
+  if (a === 0){
+    r.lin = true;
+    r.roots = b !== 0 ? [-c/b] : [];
+  } else {
+    r.xv = -b/(2*a); r.yv = f(r.xv);
+    if (r.D > 1e-12) { const s = Math.sqrt(r.D); r.roots = [(-b - s)/(2*a), (-b + s)/(2*a)].sort((p,q)=>p-q); }
+    else if (Math.abs(r.D) <= 1e-12) r.roots = [r.xv];
+    else r.roots = [];
+  }
+  return r;
+}
+
+function formula(){
+  const parts = [];
+  [[S.a,"x²"],[S.b,"x"],[S.c,""]].forEach(([k,v]) => {
+    if (Math.abs(k) < 1e-9) return;
+    const m = Math.abs(k), coef = (v && m === 1) ? "" : num(m);
+    parts.push({neg:k<0, t:coef+v});
+  });
+  if (!parts.length) return "f(x) = 0";
+  return "f(x) = " + parts.map((p,i) => i ? ` ${p.neg?"−":"+"} ${p.t}` : (p.neg?"−":"")+p.t).join("");
+}
+
+/* ---------- gráfico ---------- */
+const svg = $("svg");
+function draw(){
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const sx = x => (x-XMIN)/(XMAX-XMIN)*W, sy = y => H - (y-YMIN)/(YMAX-YMIN)*H;
+  const small = W < 520, r = analyse(), ch = CH[cur];
+  let g = '<g class="grid">';
+  for (let x=XMIN; x<=XMAX; x++) g += `<line class="${x%2?'':'m'}" x1="${sx(x)}" x2="${sx(x)}" y1="0" y2="${H}"/>`;
+  for (let y=YMIN; y<=YMAX; y++) g += `<line class="${y%2?'':'m'}" y1="${sy(y)}" y2="${sy(y)}" x1="0" x2="${W}"/>`;
+  g += "</g>";
+  g += `<line class="ax" x1="0" x2="${W}" y1="${sy(0)}" y2="${sy(0)}"/><line class="ax" y1="0" y2="${H}" x1="${sx(0)}" x2="${sx(0)}"/>`;
+  const step = small ? 4 : 2;
+  for (let x=XMIN+step; x<XMAX; x+=step) if (x) g += `<text class="tick" x="${sx(x)}" y="${sy(0)+17}" text-anchor="middle">${num(x)}</text>`;
+  for (let y=YMIN+step; y<YMAX; y+=step) if (y) g += `<text class="tick" x="${sx(0)-7}" y="${sy(y)+4}" text-anchor="end">${num(y)}</text>`;
+  g += `<text class="tick" x="${W-8}" y="${sy(0)-8}" text-anchor="end">x</text><text class="tick" x="${sx(0)+8}" y="14">y</text>`;
+
+  if (!r.lin) g += `<line class="sym" x1="${sx(r.xv)}" x2="${sx(r.xv)}" y1="0" y2="${H}"/>`;
+  let d = "";
+  for (let i=0; i<=300; i++){
+    const x = XMIN + (XMAX-XMIN)*i/300, y = Math.max(-200, Math.min(200, f(x)));
+    d += (i ? "L" : "M") + sx(x).toFixed(1) + " " + sy(y).toFixed(1);
+  }
+  g += `<clipPath id="cp"><rect width="${W}" height="${H}"/></clipPath><path class="curve" clip-path="url(#cp)" d="${d}"/>`;
+
+  const inside = (x,y) => x>=XMIN && x<=XMAX && y>=YMIN && y<=YMAX;
+  const dot = (x,y,col,label,dy,ring) => {
+    if (!inside(x,y)) return "";
+    const X = sx(x), Y = sy(y), anchor = X > W-110 ? "end" : X < 60 ? "start" : "middle";
+    return (ring
+      ? `<circle cx="${X}" cy="${Y}" r="10" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="4 3"/><circle cx="${X}" cy="${Y}" r="3" fill="${col}"/>`
+      : `<circle cx="${X}" cy="${Y}" r="6.5" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`) +
+      (label ? `<text class="lbl" x="${X + (anchor==='start'?10:anchor==='end'?-10:0)}" y="${Y+dy}" text-anchor="${anchor}" fill="${col}">${label}</text>` : "");
+  };
+  (ch.targets || []).forEach(([x,y]) => g += dot(x, y, "var(--target)", small ? "" : "alvo " + pt(x,y), -16, true));
+  r.roots.forEach(x => g += dot(x, 0, "var(--root)", small ? "" : "raiz " + num(Math.round(x*100)/100), 22));
+  if (!r.lin) g += dot(r.xv, r.yv, "var(--vert)", "V " + pt(Math.round(r.xv*100)/100, Math.round(r.yv*100)/100), S.a > 0 ? 24 : -14);
+  g += dot(0, S.c, "var(--root)", "", 0);
+  g += dot(S.xe, f(S.xe), "var(--target)", "", 0);
+  svg.innerHTML = `<desc id="gdesc">${describe(r)}</desc>` + g;
+}
+function describe(r){
+  if (r.lin) return `Gráfico de ${formula()}. Como a = 0, é uma reta.`;
+  return `Gráfico de ${formula()}. Parábola com concavidade para ${S.a>0?"cima":"baixo"}, vértice em ${pt(r.xv,r.yv)} e ${r.roots.length===0?"nenhuma raiz real":r.roots.length===1?"uma raiz, x = "+num(r.roots[0]):"raízes x = "+num(r.roots[0])+" e x = "+num(r.roots[1])}.`;
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+
+/* ---------- cartões ---------- */
+function cards(r){
+  const items = [];
+  if (r.lin){
+    items.push(["Concavidade", `Não há<small>com a = 0 o gráfico é uma reta</small>`]);
+    items.push(["Vértice", "Não há"]);
+    items.push(["Raízes", r.roots.length ? "x = "+approx(r.roots[0]) : (S.c===0?"todo x":"nenhuma")]);
+  } else {
+    items.push(["Concavidade", `Para ${S.a>0?"cima ∪":"baixo ∩"}<small>porque a ${S.a>0?"> 0":"< 0"}</small>`]);
+    items.push([`<span class="sw" style="background:var(--vert)"></span>Vértice`, `${pt(r.xv,r.yv)}<small>${S.a>0?"ponto de mínimo":"ponto de máximo"}</small>`]);
+    items.push(["Discriminante", `Δ = ${num(r.D)}<small>${r.D>1e-12?"Δ > 0: duas raízes":Math.abs(r.D)<=1e-12?"Δ = 0: uma raiz":"Δ < 0: sem raízes reais"}</small>`]);
+    items.push([`<span class="sw" style="background:var(--root)"></span>Raízes`,
+      r.roots.length===0 ? "Nenhuma real<small>a parábola não toca o eixo x</small>"
+      : r.roots.length===1 ? `x = ${approx(r.roots[0])}<small>toca o eixo x no vértice</small>`
+      : `x₁ = ${approx(r.roots[0])}<small>x₂ = ${approx(r.roots[1])}</small>`]);
+    items.push(["Eixo de simetria", `x = ${approx(r.xv)}`]);
+  }
+  items.push(["Corta o eixo y em", pt(0,S.c)]);
+  $("cards").innerHTML = items.map(([t,v]) => `<div class="card"><dt>${t}</dt><dd>${v}</dd></div>`).join("");
+}
+
+/* ---------- desafios ---------- */
+const nz = { l:()=>`a ≠ 0, para ser uma parábola (agora a = ${num(S.a)})`, t:()=>S.a!==0 };
+const CH = [
+  { t:"Passar por um ponto", q:"Ajuste os coeficientes para que a parábola passe pelo ponto (2, 3).", targets:[[2,3]],
+    conds:[nz, {l:()=>`f(2) = 3 (agora f(2) = ${num(f(2))})`, t:()=>near(f(2),3)}],
+    hint:"Troque x por 2: f(2) = a·4 + b·2 + c. Você precisa que 4a + 2b + c = 3. Experimente deixar a = 1 e b = 0: que valor de c resolve?",
+    why:()=>`Com x = 2: ${num(S.a)}·4 + ${num(S.b)}·2 + ${num(S.c)} = 3. Existem infinitas parábolas que passam por um único ponto, e a sua é uma delas. Tente achar outra!` },
+  { t:"Vértice no lugar certo", q:"Faça o vértice da parábola ficar no ponto (1, −4).", targets:[[1,-4]],
+    conds:[nz, {l:()=>{const r=analyse();return `x do vértice = 1 (agora ${r.lin?"não há":num(r.xv)})`}, t:()=>S.a!==0&&near(-S.b/(2*S.a),1)},
+              {l:()=>{const r=analyse();return `y do vértice = −4 (agora ${r.lin?"não há":num(r.yv)})`}, t:()=>S.a!==0&&near(f(-S.b/(2*S.a)),-4)}],
+    hint:"O x do vértice é −b ÷ (2a). Com a = 1, qual b deixa x do vértice igual a 1? Depois mexa só em c: ele sobe e desce a parábola inteira sem mudar o x do vértice.",
+    why:()=>`O x do vértice é −b ÷ (2a) = ${num(-S.b)} ÷ ${num(2*S.a)} = 1, e o y do vértice é f(1) = ${num(S.a)} + ${num(S.b)} + ${num(S.c)} = −4. Mudar c sobe ou desce a parábola sem mexer no x do vértice.` },
+  { t:"Raízes escolhidas", q:"Faça a parábola ter raízes x = −1 e x = 3, com concavidade para baixo.", targets:[[-1,0],[3,0]],
+    conds:[{l:()=>`f(−1) = 0 (agora ${num(f(-1))})`, t:()=>near(f(-1),0)}, {l:()=>`f(3) = 0 (agora ${num(f(3))})`, t:()=>near(f(3),0)},
+           {l:()=>`concavidade para baixo: a < 0 (agora a = ${num(S.a)})`, t:()=>S.a<0}],
+    hint:"Use a forma fatorada: f(x) = a(x + 1)(x − 3). Multiplicando, fica a(x² − 2x − 3). Escolha um a negativo, por exemplo a = −1, e descubra b e c.",
+    why:()=>`Sua função é ${num(S.a)}(x + 1)(x − 3): ela zera em x = −1 e em x = 3. Como a < 0, a parábola abre para baixo. Qualquer a negativo serve, desde que b = −2a e c = −3a.` },
+  { t:"Sem tocar o eixo x", q:"Faça a parábola abrir para cima sem tocar o eixo x.",
+    conds:[{l:()=>`concavidade para cima: a > 0 (agora a = ${num(S.a)})`, t:()=>S.a>0},
+           {l:()=>`nenhuma raiz real: Δ < 0 (agora Δ = ${num(S.b*S.b-4*S.a*S.c)})`, t:()=>S.b*S.b-4*S.a*S.c < -1e-9}],
+    hint:"As raízes dependem de Δ = b² − 4ac. Para Δ ficar negativo, 4ac precisa ser maior que b². Com a > 0, tente um c positivo e um b pequeno.",
+    why:()=>`Δ = (${num(S.b)})² − 4·${num(S.a)}·(${num(S.c)}) = ${num(S.b*S.b-4*S.a*S.c)}, que é negativo: não existem raízes reais. Com a > 0, o vértice é o ponto mais baixo e ele está acima do eixo x, então a parábola inteira fica acima dele.` },
+  { t:"Três pontos", q:"Faça a parábola passar pelos três pontos (0, 2), (1, 0) e (2, 2).", targets:[[0,2],[1,0],[2,2]],
+    conds:[{l:()=>`f(0) = 2 (agora ${num(f(0))})`, t:()=>near(f(0),2)}, {l:()=>`f(1) = 0 (agora ${num(f(1))})`, t:()=>near(f(1),0)},
+           {l:()=>`f(2) = 2 (agora ${num(f(2))})`, t:()=>near(f(2),2)}],
+    hint:"Comece por f(0) = c: isso já diz quanto vale c. Os pontos (0, 2) e (2, 2) têm a mesma altura, então o vértice está no meio deles, em x = 1, e é o ponto (1, 0). Use −b ÷ (2a) = 1.",
+    why:()=>"f(0) = c dá c = 2. Como (0, 2) e (2, 2) são simétricos, o vértice é (1, 0), então b = −2a. De f(1) = a + b + 2 = 0 sai a = 2 e b = −4: f(x) = 2x² − 4x + 2 = 2(x − 1)². Três pontos (não alinhados) definem uma única parábola." }
+];
+
+let done = [];
+try { done = JSON.parse(localStorage.getItem("quadratica-desafios") || "[]"); } catch(e) { done = []; }
+let cur = 0, wasOk = false;
+
+function renderSteps(){
+  $("steps").innerHTML = CH.map((c,i) => `<li><button type="button" data-i="${i}" ${i===cur?'aria-current="step"':''}>
+    Desafio ${i+1}: ${c.t}${done.includes(i)?' <span class="done">✓<span class="sr"> concluído</span></span>':''}</button></li>`).join("");
+  $("progress").textContent = `Você concluiu ${done.length} de ${CH.length} desafios.` + (done.length===CH.length ? " Excelente trabalho!" : "");
+}
+$("steps").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openCh(+b.dataset.i, true); });
+function openCh(i, focus){
+  cur = i; wasOk = CH[i].conds.every(c => c.t());
+  const c = CH[i];
+  $("cTitle").textContent = `Desafio ${i+1} de ${CH.length}: ${c.t}`;
+  $("cText").textContent = c.q;
+  $("hint").hidden = true; $("hintBtn").setAttribute("aria-expanded","false"); $("hintBtn").textContent = "Mostrar dica";
+  $("hint").innerHTML = `<p><strong>Dica:</strong> ${c.hint}</p>`;
+  $("nextBtn").hidden = i === CH.length-1;
+  renderSteps(); update();
+  if (focus) $("cTitle").focus();
+}
+$("hintBtn").addEventListener("click", () => {
+  const show = $("hint").hidden; $("hint").hidden = !show;
+  $("hintBtn").setAttribute("aria-expanded", String(show));
+  $("hintBtn").textContent = show ? "Esconder dica" : "Mostrar dica";
+});
+$("nextBtn").addEventListener("click", () => openCh(Math.min(cur+1, CH.length-1), true));
+
+function checkCh(){
+  const c = CH[cur], res = c.conds.map(k => k.t());
+  $("conds").innerHTML = c.conds.map((k,i) => `<li class="${res[i]?'yes':''}"><span class="ic" aria-hidden="true">${res[i]?'✓':'○'}</span>
+    <span><span class="sr">${res[i]?'Cumprida: ':'Ainda não: '}</span>${k.l()}</span></li>`).join("");
+  const ok = res.every(Boolean);
+  if (ok){
+    $("win").innerHTML = `<div class="win"><p><strong>✓ Desafio concluído!</strong></p><p><strong>Por quê?</strong> ${c.why()}</p></div>`;
+    if (!wasOk){
+      $("announce").textContent = `Desafio ${cur+1} concluído! ` + c.why();
+      if (!done.includes(cur)){ done.push(cur); try { localStorage.setItem("quadratica-desafios", JSON.stringify(done)); } catch(e){} renderSteps(); }
+    }
+  } else $("win").innerHTML = "";
+  wasOk = ok;
+}
+
+/* ---------- atualizar tudo ---------- */
+function update(){
+  sync();
+  const r = analyse();
+  $("formula").textContent = formula();
+  $("xeOut").textContent = `f(${num(S.xe)}) = ${num(f(S.xe))}`;
+  $("xe").setAttribute("aria-valuetext", `x = ${num(S.xe)}, f(x) = ${num(f(S.xe))}`);
+  cards(r); draw(); checkCh();
+}
+openCh(0, false);
+}
+</script>
+</body>
+</html>
